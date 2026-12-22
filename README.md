@@ -2,6 +2,14 @@
 
 DRIP is a Windows desktop widget for the shared ChatGPT and Codex allowance and for local Codex token history. The pill and statistics panel use the supplied Stitch export’s Segoe UI typography, 116 × 228 and 336 px layouts, palette, rounded corners, progress bars, chart, and SVG wave paths. The original HTML and screenshots are in [reference](reference/stitch_minimalist_ai_usage_widget).
 
+## DRIP 0.2.0 in action
+
+| 5-hour allowance | Weekly allowance | Expanded panel |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/drip-5-hour.png" width="116" alt="Collapsed DRIP widget with a teal liquid wave and a 74% 5-hour allowance reading"> | <img src="docs/screenshots/drip-weekly.png" width="116" alt="Collapsed DRIP widget with a violet liquid wave and an 86% weekly allowance reading"> | <img src="docs/screenshots/drip-panel.png" width="280" alt="Expanded DRIP panel showing both allowance periods, reset times, token statistics, the seven-day chart, and the widget size control"> |
+
+Screenshots show DRIP’s built-in preview with sample usage data.
+
 ## Install and use
 
 Run the x64 setup executable from the [latest GitHub release](https://github.com/HarukiDhruv/DRIP/releases/latest) on Windows 10 or 11. Setup installs for the current user. DRIP uses Microsoft Edge WebView2 and setup downloads Microsoft’s WebView2 bootstrapper if that runtime is missing. The release is unsigned. DRIP runs independently of Node.js, Rust, Python, Docker, and VS Code.
