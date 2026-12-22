@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Widget — Collapsed (74%)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: transparent;
+    width: 116px;
+    height: 228px;
+    overflow: hidden;
+    font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .widget {
+    position: relative;
+    width: 116px;
+    height: 228px;
+    background: #0B0B0D;
+    border-radius: 36px;
+    overflow: hidden;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 440ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .widget:hover { transform: translateY(-2px); }
+  .widget:active, .widget.is-pressed { transform: scale(0.96); }
+
+  .liquid-stage {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: 26%; /* 74% remaining */
+    transition: top 700ms cubic-bezier(0.22, 1.28, 0.36, 1);
+  }
+
+  .wave-layer {
+    position: absolute;
+    left: 0;
+    width: 232px;
+    height: calc(100% + 24px);
+    top: -14px;
+    will-change: transform;
+  }
+
+  .wave-back {
+    opacity: 0.26;
+    top: -18px;
+    animation: drift-reverse 7.4s linear infinite;
+  }
+  .wave-mid {
+    opacity: 0.54;
+    top: -15px;
+    animation: drift 5.2s linear infinite;
+  }
+  .wave-front {
+    opacity: 1;
+    top: -12px;
+    animation: drift 3.8s linear infinite;
+  }
+
+  @keyframes drift {
+    0%   { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(-116px, 0, 0); }
+  }
+  @keyframes drift-reverse {
+    0%   { transform: translate3d(-116px, 0, 0); }
+    100% { transform: translate3d(0, 0, 0); }
+  }
+
+  .pill {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: #141417;
+    color: #F4F4F5;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    padding: 6px 13px;
+    border-radius: 9999px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.48);
+    transition: transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 4;
+  }
+  .widget:hover .pill {
+    transform: translate(-50%, -50%) scale(1.04);
+  }
+</style>
+</head>
+<body>
+  <div class="widget" id="widget" role="button" tabindex="0" aria-label="ChatGPT and Codex usage: 74% remaining">
+    <div class="liquid-stage">
+      <svg class="wave-layer wave-back" viewBox="0 0 232 240" preserveAspectRatio="none">
+        <path fill="#10B981" d="M 0 14 Q 29 4, 58 14 T 116 14 T 174 14 T 232 14 L 232 240 L 0 240 Z" />
+      </svg>
+      <svg class="wave-layer wave-mid" viewBox="0 0 232 240" preserveAspectRatio="none">
+        <path fill="#10B981" d="M 0 14 Q 29 24, 58 14 T 116 14 T 174 14 T 232 14 L 232 240 L 0 240 Z" />
+      </svg>
+      <svg class="wave-layer wave-front" viewBox="0 0 232 240" preserveAspectRatio="none">
+        <path fill="#10B981" d="M 0 14 Q 29 5, 58 14 T 116 14 T 174 14 T 232 14 L 232 240 L 0 240 Z" />
+      </svg>
+    </div>
+    <div class="pill">74%</div>
+  </div>
+  <script>
+    const w = document.getElementById('widget');
+    w.addEventListener('click', () => {
+      w.classList.add('is-pressed');
+      setTimeout(() => w.classList.remove('is-pressed'), 180);
+    });
+  </script>
+</body>
+</html>

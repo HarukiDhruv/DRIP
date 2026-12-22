@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Widget — Expanded Statistics</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: transparent;
+    width: 336px;
+    font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    color: #F4F4F5;
+  }
+
+  .shell {
+    width: 336px;
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  .widget {
+    position: relative;
+    width: 336px;
+    background: #0B0B0D;
+    border-radius: 28px;
+    overflow: hidden;
+    user-select: none;
+    transition:
+      width 480ms cubic-bezier(0.22, 1.28, 0.36, 1),
+      height 480ms cubic-bezier(0.22, 1.28, 0.36, 1),
+      border-radius 420ms cubic-bezier(0.22, 1.28, 0.36, 1);
+  }
+
+  /* Collapsed state inside interactive morph */
+  .widget.is-collapsed {
+    width: 116px;
+    height: 228px;
+    border-radius: 36px;
+    cursor: pointer;
+  }
+
+  /* Collapsed view */
+  .collapsed-view {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 240ms ease;
+  }
+  .widget.is-collapsed .collapsed-view {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .liquid-stage {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: 26%;
+  }
+  .wave-layer {
+    position: absolute;
+    left: 0;
+    width: 232px;
+    height: calc(100% + 24px);
+    will-change: transform;
+  }
+  .wave-back  { opacity: 0.26; top: -18px; animation: drift-reverse 7.4s linear infinite; }
+  .wave-mid   { opacity: 0.54; top: -15px; animation: drift 5.2s linear infinite; }
+  .wave-front { opacity: 1;    top: -12px; animation: drift 3.8s linear infinite; }
+
+  @keyframes drift {
+    0%   { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(-116px, 0, 0); }
+  }
+  @keyframes drift-reverse {
+    0%   { transform: translate3d(-116px, 0, 0); }
+    100% { transform: translate3d(0, 0, 0); }
+  }
+
+  .collapsed-pill {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: #141417;
+    color: #F4F4F5;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    padding: 6px 13px;
+    border-radius: 9999px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.48);
+  }
+
+  /* Expanded panel */
+  .expanded-view {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    opacity: 1;
+    transition: opacity 280ms ease 80ms;
+  }
+  .widget.is-collapsed .expanded-view {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 140ms ease;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .title-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background: #10B981;
+  }
+  .title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #F4F4F5;
+    letter-spacing: -0.01em;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .header-pill {
+    background: #16161A;
+    color: #10B981;
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    padding: 4px 10px;
+    border-radius: 9999px;
+  }
+  .collapse-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 9999px;
+    background: #16161A;
+    border: none;
+    color: #71717A;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 180ms ease, color 180ms ease, transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .collapse-btn:hover {
+    background: #202026;
+    color: #F4F4F5;
+  }
+  .collapse-btn:active {
+    transform: scale(0.92);
+  }
+
+  /* Usage Limits */
+  .limits-card {
+    background: #141418;
+    border-radius: 18px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .limit-row {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .limit-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .limit-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: #E4E4E7;
+  }
+  .limit-reset {
+    font-size: 11px;
+    color: #71717A;
+    font-variant-numeric: tabular-nums;
+    margin-left: 6px;
+  }
+  .limit-pct {
+    font-size: 12px;
+    font-weight: 600;
+    color: #F4F4F5;
+    font-variant-numeric: tabular-nums;
+  }
+  .track {
+    width: 100%;
+    height: 6px;
+    background: #222228;
+    border-radius: 9999px;
+    overflow: hidden;
+  }
+  .fill {
+    height: 100%;
+    background: #10B981;
+    border-radius: 9999px;
+    transition: width 600ms cubic-bezier(0.22, 1.28, 0.36, 1);
+  }
+
+  /* Metrics grid */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .metric-cell {
+    background: #141418;
+    border-radius: 16px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .metric-label {
+    font-size: 11px;
+    color: #71717A;
+    font-weight: 500;
+  }
+  .metric-value {
+    font-size: 14px;
+    font-weight: 600;
+    color: #F4F4F5;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  .metric-value.is-unavailable {
+    color: #52525B;
+    font-weight: 500;
+  }
+
+  /* 7-day usage graph */
+  .graph-card {
+    background: #141418;
+    border-radius: 18px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .graph-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .graph-title {
+    font-size: 11px;
+    font-weight: 500;
+    color: #71717A;
+  }
+  .graph-readout {
+    font-size: 11px;
+    font-weight: 600;
+    color: #A1A1AA;
+    font-variant-numeric: tabular-nums;
+  }
+  .bars {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    align-items: end;
+    height: 56px;
+  }
+  .bar-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+    justify-content: flex-end;
+    cursor: default;
+  }
+  .bar {
+    width: 100%;
+    border-radius: 6px;
+    background: #27272E;
+    transition: background 180ms ease, transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .bar.is-today {
+    background: #10B981;
+  }
+  .bar-col:hover .bar {
+    background: #10B981;
+    transform: scaleY(1.06);
+    transform-origin: bottom;
+  }
+  .bar-day {
+    font-size: 10px;
+    font-weight: 500;
+    color: #52525B;
+  }
+  .bar-col:hover .bar-day,
+  .bar-col.is-today-col .bar-day {
+    color: #A1A1AA;
+  }
+</style>
+</head>
+<body>
+  <div class="shell">
+    <div class="widget" id="widget">
+      <!-- Collapsed Morph Target -->
+      <div class="collapsed-view" id="collapsedView" role="button" tabindex="0" aria-label="Expand usage widget">
+        <div class="liquid-stage">
+          <svg class="wave-layer wave-back" viewBox="0 0 232 240" preserveAspectRatio="none">
+            <path fill="#10B981" d="M 0 14 Q 29 4, 58 14 T 116 14 T 174 14 T 232 14 L 232 240 L 0 240 Z" />
+          </svg>
+          <svg class="wave-layer wave-mid" viewBox="0 0 232 240" preserveAspectRatio="none">
+            <path fill="#10B981" d="M 0 14 Q 29 24, 58 14 T 116 14 T 174 14 T 232 14 L 232 240 L 0 240 Z" />
+          </svg>
+          <svg class="wave-layer wave-front" viewBox="0 0 232 240" preserveAspectRatio="none">
+            <path fill="#10B981" d="M 0 14 Q 29 5, 58 14 T 116 14 T 174 14 T 232 14 L 232 240 L 0 240 Z" />
+          </svg>
+        </div>
+        <div class="collapsed-pill">74%</div>
+      </div>
+
+      <!-- Expanded Statistics Panel -->
+      <div class="expanded-view" id="expandedView">
+        <div class="header">
+          <div class="title-group">
+            <span class="status-dot"></span>
+            <span class="title">ChatGPT &amp; Codex</span>
+          </div>
+          <div class="header-actions">
+            <span class="header-pill">74%</span>
+            <button class="collapse-btn" id="collapseBtn" type="button" aria-label="Collapse widget">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 10l4-4 4 4" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="limits-card">
+          <div class="limit-row">
+            <div class="limit-meta">
+              <div>
+                <span class="limit-name">ChatGPT</span>
+                <span class="limit-reset" id="chatgptCountdown">Resets in 2h 14m</span>
+              </div>
+              <span class="limit-pct">74%</span>
+            </div>
+            <div class="track"><div class="fill" style="width: 74%;"></div></div>
+          </div>
+
+          <div class="limit-row">
+            <div class="limit-meta">
+              <div>
+                <span class="limit-name">Codex</span>
+                <span class="limit-reset">Resets in 4d 11h</span>
+              </div>
+              <span class="limit-pct">62%</span>
+            </div>
+            <div class="track"><div class="fill" style="width: 62%;"></div></div>
+          </div>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-cell">
+            <span class="metric-label">Tracked tokens</span>
+            <span class="metric-value">1,428,900</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Codex local tokens</span>
+            <span class="metric-value is-unavailable">Unavailable</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Renewal date</span>
+            <span class="metric-value">Jan 14, 2027</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Next reset</span>
+            <span class="metric-value" id="liveTimer">02:14:08</span>
+          </div>
+        </div>
+
+        <div class="graph-card">
+          <div class="graph-header">
+            <span class="graph-title">7-day usage</span>
+            <span class="graph-readout" id="graphReadout">Today · 26%</span>
+          </div>
+          <div class="bars">
+            <div class="bar-col" data-label="Wed · 42%"><div class="bar" style="height: 42%;"></div><span class="bar-day">W</span></div>
+            <div class="bar-col" data-label="Thu · 68%"><div class="bar" style="height: 68%;"></div><span class="bar-day">T</span></div>
+            <div class="bar-col" data-label="Fri · 54%"><div class="bar" style="height: 54%;"></div><span class="bar-day">F</span></div>
+            <div class="bar-col" data-label="Sat · 31%"><div class="bar" style="height: 31%;"></div><span class="bar-day">S</span></div>
+            <div class="bar-col" data-label="Sun · 79%"><div class="bar" style="height: 79%;"></div><span class="bar-day">S</span></div>
+            <div class="bar-col" data-label="Mon · 61%"><div class="bar" style="height: 61%;"></div><span class="bar-day">M</span></div>
+            <div class="bar-col is-today-col" data-label="Today · 26%"><div class="bar is-today" style="height: 26%;"></div><span class="bar-day">T</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const widget = document.getElementById('widget');
+    const collapseBtn = document.getElementById('collapseBtn');
+    const collapsedView = document.getElementById('collapsedView');
+    const graphReadout = document.getElementById('graphReadout');
+    const liveTimer = document.getElementById('liveTimer');
+
+    collapseBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      widget.classList.add('is-collapsed');
+    });
+
+    collapsedView.addEventListener('click', () => {
+      widget.classList.remove('is-collapsed');
+    });
+
+    document.querySelectorAll('.bar-col').forEach((col) => {
+      col.addEventListener('mouseenter', () => {
+        graphReadout.textContent = col.dataset.label;
+      });
+      col.addEventListener('mouseleave', () => {
+        graphReadout.textContent = 'Today · 26%';
+      });
+    });
+
+    let seconds = 2 * 3600 + 14 * 60 + 8;
+    setInterval(() => {
+      if (seconds > 0) seconds--;
+      const h = String(Math.floor(seconds / 3600)).padStart(2, '0');
+      const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+      const s = String(seconds % 60).padStart(2, '0');
+      liveTimer.textContent = `${h}:${m}:${s}`;
+    }, 1000);
+  </script>
+</body>
+</html>

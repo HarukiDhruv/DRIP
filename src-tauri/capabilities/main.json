@@ -1,0 +1,6 @@
+{
+  "identifier": "main",
+  "description": "The local widget can receive tray events and initiate native window dragging.",
+  "windows": ["main"],
+  "permissions": ["core:event:allow-listen", "core:event:allow-unlisten", "core:window:allow-start-dragging"]
+}
